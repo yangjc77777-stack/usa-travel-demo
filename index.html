@@ -1,0 +1,105 @@
+ 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美国私人旅行规划师</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5f9;color:#183047;font:16px system-ui,sans-serif}
+header{background:#163c55;color:white;padding:28px 20px}
+main{max-width:600px;margin:auto;padding:16px}
+section{background:white;border-radius:16px;padding:20px;margin-bottom:16px}
+label{display:block;margin-top:14px}
+input,select,textarea,button{width:100%;padding:12px;margin-top:6px;border:1px solid #ccd6df;border-radius:8px;font:inherit}
+button{background:#176c78;color:white;border:0;margin-top:20px}
+small{color:#64748b}
+#result{white-space:pre-wrap;line-height:1.8}
+</style>
+</head>
+<body>
+<header>
+<small style="color:white">CALIFORNIA PRIVATE TOURS</small>
+<h1>美国私人旅行规划师</h1>
+<p>专属包车 · 机场接送 · 定制行程</p>
+</header>
+<main>
+<section>
+<h2>开启您的美国之旅</h2>
+<label>服务类型</label>
+<select id="type">
+<option>洛杉矶市区包车</option>
+<option>LAX机场接送</option>
+<option>马里布海岸</option>
+<option>长滩</option>
+<option>尔湾接送市区包车</option>
+<option>圣地亚哥</option>
+<option>加州一号公路</option>
+<option>拉斯维加斯</option>
+</select>
+<label>出发日期</label>
+<input type="date" id="date">
+<label>乘客人数（不含司机）</label>
+<input type="number" id="people" min="1" max="30" value="2">
+<label>旅行天数</label>
+<input type="number" id="days" min="1" max="30" value="1">
+<label>车型偏好</label>
+<select id="car">
+<option>自动推荐</option>
+<option>5座车</option>
+<option>7座车</option>
+</select>
+<label>20寸行李箱</label>
+<input type="number" id="small" min="0" value="0">
+<label>28寸托运行李箱</label>
+<input type="number" id="large" min="0" value="0">
+<label>背包及软包</label>
+<input type="number" id="bags" min="0" value="0">
+<label>上车地址</label>
+<input id="pickup" placeholder="酒店或机场">
+<label>下车地址</label>
+<input id="dropoff" placeholder="酒店或目的地">
+<label>每日预计超时（小时）</label>
+<input type="number" id="extra" min="0" value="0">
+<label>其他旅行需求</label>
+<textarea id="notes" placeholder="景点、美食、购物等"></textarea>
+<button onclick="plan()">生成专属旅行方案</button>
+</section>
+<section>
+<h2>您的旅行方案</h2>
+<div id="result">填写需求后生成模拟方案。</div>
+<button onclick="copyPlan()">复制旅行方案</button>
+</section>
+<small>独立测试版 · 不涉及付款或正式预订 · 所有报价均为模拟参考，地址及行李需人工确认。</small>
+</main>
+<script>
+function plan(){
+const v=id=>document.getElementById(id).value;
+const n=id=>Number(v(id));
+let p=n('people'),d=n('days'),s=n('small'),l=n('large'),b=n('bags'),e=n('extra'),t=v('type');
+if(p<1||d<1||[s,l,b,e].some(x=>x<0)){
+document.getElementById('result').textContent='请检查填写的数量。';return;
+}
+let car=v('car');
+if(car==='自动推荐')car=p<=3&&s<=3&&l<=3?'5座车':'7座车';
+let manual=p>=6||(car==='5座车'&&(p>3||s>3||l>3))||(car==='7座车'&&(p>6||l>6||s>0))||b>0;
+let rate=car==='5座车'?30:45;
+let low=240*d+e*rate*d,high=380*d+e*rate*d;
+let route='好莱坞星光大道、好莱坞标志、格里菲斯天文台、圣莫尼卡，可根据时间调整。';
+if(t==='马里布海岸'||t==='长滩'){low+=10*d;high+=20*d;route=t+'及洛杉矶周边景点。'}
+if(t==='尔湾接送市区包车'){low+=20*d;high+=40*d;}
+let price='$'+low+'–$'+high;
+if(t==='LAX机场接送'){price='$100–$200 / 单程';route='机场接机或送机，按航班安排。';}
+if(['圣地亚哥','加州一号公路','拉斯维加斯'].includes(t)){manual=true;route=t+'定制行程，具体路线由人工规划。';}
+if(manual)price='需要人工确认报价';
+document.getElementById('result').textContent=
+'服务：'+t+'\n日期：'+(v('date')||'待定')+'\n人数：'+p+'人\n天数：'+d+'\n建议车型：'+car+'\n行李：20寸 '+s+'件，28寸 '+l+'件，软包 '+b+'件\n上车：'+(v('pickup')||'待定')+'\n下车：'+(v('dropoff')||'待定')+'\n参考行程：'+route+'\n模拟报价：'+price+'\n市区包车标准：每天8小时\n超时参考：$'+rate+'/小时（包车）\n其他需求：'+v('notes')+'\n最终价格、服务范围及车辆装载能力须人工确认。';
+}
+async function copyPlan(){
+try{await navigator.clipboard.writeText(document.getElementById('result').textContent);alert('已复制');}
+catch(e){alert('请长按方案文字手动复制。');}
+}
+</script>
+</body>
+</html>
